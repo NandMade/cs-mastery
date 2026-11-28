@@ -227,7 +227,44 @@ void test_vec_create_zeroElementSize_returnsNull(void) {
     if (v != NULL) vec_destroy(v);
 }
 
+void test_vec_push_1000000_everyCapacityChangeIsAtLeast1_4x(void) {
+    Vec *vec = vec_create(sizeof(int));
+
+    if (vec == NULL)
+    {
+        CHECK(false, "Failed to allocate Vec.\n");
+        return;
+    }
+
+    size_t previous = vec_capacity(vec);
+    size_t small_steps = 0;
+    size_t len_overruns = 0;
+
+    for (int i = 0; i < 1000000; i++)
+    {
+        if (!vec_push(vec, &i))
+        {
+            CHECK(false, "Failed to push to Vec.\n");
+            break;
+        }
+
+        size_t capacity = vec_capacity(vec);
+
+        /* capacity / previous >= 1.4, in integers */
+        if (capacity != previous && capacity * 10 < previous * 14) small_steps++;
+        if (vec_len(vec) > capacity) len_overruns++;
+
+        previous = capacity;
+    }
+
+    CHECK(small_steps == 0, "A capacity change grew by less than 1.4x.\n");
+    CHECK(len_overruns == 0, "vec_len exceeded vec_capacity.\n");
+
+    vec_destroy(vec);
+}
+
 int main(void) {
+    test_vec_push_1000000_everyCapacityChangeIsAtLeast1_4x();
     test_vec_push_pop_int();
     test_vec_push_pop_struct();
     test_vec_get_pastTheEnd_returnsNull();
