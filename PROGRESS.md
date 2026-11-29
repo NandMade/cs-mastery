@@ -2,13 +2,19 @@
 
 ## Current position
 
-**Module 1.1 Sharpen C done** (2026-11-29). Session 1 practicum (UB exploration, arena) and session 2 practicum (vec and map in `unit1/1.1-c/containers/`) both pass their done-when lists. Neither stretch item was attempted.
+**Module 1.2 Bits, integers, floating point, session 1 in progress** (started 2026-11-29). Module 1.1 done 2026-11-29. Session 1 practicum: the integer puzzles of Data Lab in `unit1/1.2-datalab/`, each with a 4- or 8-bit worked example.
 
-Next session: re-quiz (heavy on the 1.1 weak spots below), then start 1.2 Bits, integers, floating point.
+Next session (1.2 session 2): quiz (sign extension, shift rounding, unsigned loop traces), review the integer puzzles against the session 1 done-when list, then IEEE 754 and the float puzzles. Module done when `./driver.pl` gives full marks.
 
 ## Running notes for the tutor
 
 Weak spots, questions to revisit, and topics to re-quiz.
+
+**Quiz 2026-11-29 (start of 1.2):**
+- Hex mod 16/8/64 and alignment: all four answers right, read straight from the hex digits. Reasoning slips: wrote `12 & 8` for `12 % 8` (meant %), and didn't use the mask `x & (2ᵏ − 1)` or "only the last digit matters for mod 8". Hex is now solid; keep masks in play in 1.2.
+- Unsigned: `-1 < 1u` right (hedged "does the int get converted?"). **Missed** `for (size_t i = 3; i >= 0; i--)`: said it visits 3..0 and stops. Second time losing track of unsigned wraparound while tracing (after `UINT_MAX + 1`). Re-quiz with a fresh trace.
+- Struct copies vs pointers: all three mechanisms right (copy, pointer passed by value, write through pointer); one field-order slip (`{1, 0}` for `{0, 2}`), corrected. Improved; one more check, then drop.
+- Power of two: explained `n & (n - 1)` correctly (clears the lowest set bit) and noted their own arena loop already used it (Kernighan popcount). Confused "divisible by 2" with "power of 2" for 0, and gave short-circuit *efficiency* as the reason for `n &&` rather than correctness (0 would pass `!(0 & -1)`). Re-ask: why is 0 rejected?
 
 **Re-quiz next session:**
 - Hex notation: on 2026-11-24 the learner thought `0x` meant binary. Explained hex (4 bits per digit, last digit = addr mod 16) and `0b`. Next time, give an address in hex and ask for its value mod 8, 16 and 64 without converting to decimal. Recheck before 1.2, which leans on it hard.
@@ -25,7 +31,7 @@ Weak spots, questions to revisit, and topics to re-quiz.
 - Warning vs error: answered correctly 2026-11-24 (it's a warning; a binary is built). Stuck; drop after one more check.
 - Off-by-one in alignment padding: on 2026-11-24 they worked three hex examples correctly and wrote the branch-free `(align - addr % align) % align` themselves. `-addr & (align - 1)` was explained; ask them to derive it again in 1.2.
 - Tests that pass on NULL: the first arena tests only masked the pointer (`(uintptr_t)p & 7`), so NULL passed. One (`arena_alloc(ar, 16, SIZE_MAX)`) still does. Ask what a test must assert before checking a property of a result.
-- Power-of-two check: they wrote a popcount loop. Ask for the one-expression `n && !(n & (n - 1))` and why it works.
+- Power-of-two check: asked 2026-11-29 (see the quiz notes). Left: why `n &&` is needed for correctness.
 - Dangling pointers: gcc replaces `return &local` with NULL (crash); clang returns the real address, and at -O0 `*p` happened to print the correct 0, the most dangerous outcome. Only clang's ASan names the bug (`stack-use-after-return`).
 
 **Part A (done 2026-11-19), optional extras not yet tried:** clang on a (-O2 deletes the write and exits 0) and on b.
@@ -119,4 +125,5 @@ Weak spots, questions to revisit, and topics to re-quiz.
 | 2026-11-24 | 1.1 | Session 2 "Growing Things". Quiz: `.rodata` vs stack array right; hex notation was new (thought `0x` was binary); padding by hand right, wrote the branch-free expression; signed-overflow folding right, slipped tracing `UINT_MAX + 1 > UINT_MAX`; sanitizer-recover and warning vs error right. Taught dynamic arrays, `realloc` traps, open addressing, deletion, pattern rules with `-MMD -MP`, valgrind vs ASan, gdb basics. Added `*.d` to `.gitignore` | Build `unit1/1.1-c/containers/` (vec, then map) with `make test` and `make valgrind`; bring it to session 3 |
 | 2026-11-28 | 1.1 | Reviewed both containers (see running notes). vec passes apart from the full growth test; map not passed: `map_len` ignores removes, duplicate keys via tombstone reuse, `""` key collides with the tombstone, tombstones survive grow, full bucket fails the put. Repo moved to GitHub; restored lost tutor changes | Fix the map, add the growth and re-insert tests, bring back for a re-review |
 | 2026-11-28 | 1.1 | Re-review: first-round map bugs fixed; explained probing past a full bucket (stop at `NULL`, keep the first tombstone). Tutor wrote the missing tests on request; vec passes, map fails only on missing wraparound | Add wraparound to `slot_put` and `map_get_index`; `make test` and `make valgrind` green, then tick 1.1 and run session 3 |
-| 2026-11-29 | 1.1 | Checked the map wraparound fix (3e5f03e): Part B map now passes `make test` under gcc and clang, wraparound and re-insert tests included, and `make valgrind` is clean. 1.1 done | Re-quiz, then start 1.2 |
+| 2026-11-29 | 1.1 | Final containers review: wraparound in place, all tests green under gcc, clang and valgrind, probe clean. **1.1 done** | Warm-up quiz on the re-quiz list, then start 1.2 (Data Lab) |
+| 2026-11-29 | 1.2 | Session 1 "It's All Bits". Quiz: hex mod/alignment right; `-1 < 1u` right; missed the `size_t i >= 0` infinite loop; struct copies right; `n & (n-1)` right but muddled why `n &&` is needed. Lesson: two's complement as a negative top weight, `~x + 1`, signed/unsigned conversion, sign extension, shifts and their UB, the primitive toolbox, overflow by signs. Set up Data Lab | Integer puzzles with 4/8-bit worked examples; bring to session 2 |
