@@ -36,6 +36,14 @@ Map *map_create(void) {
     if (new == NULL) return NULL;
 
     new->entries = calloc(initial_capacity, sizeof(Slot));
+
+    if (new->entries == NULL) 
+    {
+        free(new);
+
+        return NULL;
+    }
+
     new->capacity = initial_capacity;
     new->length = 0;
     new->dead = 0;
