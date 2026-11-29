@@ -64,21 +64,24 @@ size_t map_len(const Map *m) {
     return m->length;
 }
 
-static bool slot_put(Map *m, Slot *slots, size_t capacity, MapEntry *entry)
+static bool slot_put(Map *m, MapEntry *entries, size_t capacity, MapEntry *entry)
 {
         int hash = string_hash_fnva1(entry->key);
         size_t slot_index = hash & (capacity - 1);
-        MapEntry *slot = slots[slot_index];
-        size_t end = capacity * SLOT_SIZE;
-        size_t first_tombstone = SIZE_MAX;
-        
-        for (size_t s = 0; s < end; s++)
-        {
-            if (slot[s].key == NULL)
-            {
-                slot[s] = *entry;
+        size_t starting_index = slot_index * SLOT_SIZE;
+        size_t current_index = starting_index;
+        size_t wrap_around_index = capacity * SLOT_SIZE;
+        size_t tombstone_index = SIZE_MAX;
 
-                if (m->slots == slots)
+        do
+        {
+            MapEntry *current_entry = entries + current_index;
+
+            if (current_entry->key == NULL)
+            {
+                entries[current_index] = *entry;
+
+                if (m->entries == entries)
                 {
                     m->length++;
                 }
@@ -86,28 +89,35 @@ static bool slot_put(Map *m, Slot *slots, size_t capacity, MapEntry *entry)
                 return true;
             }
 
-            if (slot[s].key == TOMBSTONE_KEY)
+            if (current_entry->key != TOMBSTONE_KEY && !strcmp(current_entry->key, entry->key))
             {
-                if (first_tombstone == SIZE_MAX) first_tombstone = s;
-            }
-            else if (!strcmp(slot[s].key, entry->key))
-            {
-                if (slot[s].key != entry->key) 
+                if (current_entry->key != entry->key) 
                 {
                     free(entry->key);
                 }
 
-                slot[s].value = entry->value;
+                current_entry->value = entry->value;
                 
                 return true;
             }
-        }
 
-        if (first_tombstone != SLOT_SIZE)
-        {
-            slot[first_tombstone] = *entry;
+            if (current_entry->key == TOMBSTONE_KEY && tombstone_index == SIZE_MAX) tombstone_index = current_index;
             
-            if (m->slots == slots)
+            if (current_index + 1 == wrap_around_index)
+            {
+                current_index = 0;
+            }
+            else 
+            {
+                current_index++;
+            }
+        } while (current_index != starting_index);
+        
+        if (tombstone_index != SIZE_MAX)
+        {
+            entries[tombstone_index] = *entry;
+            
+            if (m->entries == entries)
             {
                 m->length++;
                 m->dead--;
@@ -150,7 +160,7 @@ static bool map_grow(Map *m) {
 }
 
 bool map_put(Map *m, const char *key, int value) {
-    double load = (double)(m->length + m->dead + 1)/m->capacity;
+    double load = (double)(m->length + m->dead + 1)/(m->capacity * SLOT_SIZE);
 
     if (load > 0.75f)
     {
@@ -164,7 +174,7 @@ bool map_put(Map *m, const char *key, int value) {
 
     memcpy(key_copy, key, length + 1);
     
-    if (!slot_put(m, m->slots, m->capacity, &(MapEntry){ .key = key_copy, .value = value })) 
+    if (!slot_put(m, m->entries, m->capacity, &(MapEntry){ .key = key_copy, .value = value })) 
     {
         free(key_copy);
 
@@ -177,11 +187,13 @@ bool map_put(Map *m, const char *key, int value) {
 static bool map_get_index(const Map *m, const char *key, size_t *index) {
     uint64_t hash = string_hash_fnva1(key);
     size_t slot_index = hash & (m->capacity - 1);
-    MapEntry *slot = m->slots[slot_index];
+    size_t starting_index = slot_index * SLOT_SIZE;
+    size_t current_index = starting_index;
+    size_t wrap_around_index = m->capacity * SLOT_SIZE;
 
-    for (size_t i = 0; i < m->capacity * SLOT_SIZE; i++)
+    do
     {
-        MapEntry *entry = slot + i;
+        MapEntry *entry = m->entries + current_index;
         
         if (entry->key == NULL)
         {
@@ -190,12 +202,21 @@ static bool map_get_index(const Map *m, const char *key, size_t *index) {
 
         if (entry->key != TOMBSTONE_KEY && !strcmp(entry->key, key))
         {
-            *index = slot_index * SLOT_SIZE + i;
+            *index = current_index;
 
             return true;
         }
-    }
 
+        if (current_index + 1 == wrap_around_index)
+        {
+            current_index = 0;
+        }
+        else 
+        {
+            current_index++;
+        }
+    } while (current_index != starting_index);
+    
     return false;
 }
 
