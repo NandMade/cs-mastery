@@ -79,6 +79,19 @@ static bool slot_put(Map *m, MapEntry *entries, size_t capacity, MapEntry *entry
 
             if (current_entry->key == NULL)
             {
+                if (tombstone_index != SIZE_MAX)
+                {
+                    entries[tombstone_index] = *entry;
+                    
+                    if (m->entries == entries)
+                    {
+                        m->length++;
+                        m->dead--;
+                    }
+                    
+                    return true;
+                }
+
                 entries[current_index] = *entry;
 
                 if (m->entries == entries)
@@ -113,19 +126,6 @@ static bool slot_put(Map *m, MapEntry *entries, size_t capacity, MapEntry *entry
             }
         } while (current_index != starting_index);
         
-        if (tombstone_index != SIZE_MAX)
-        {
-            entries[tombstone_index] = *entry;
-            
-            if (m->entries == entries)
-            {
-                m->length++;
-                m->dead--;
-            }
-            
-            return true;
-        }
-
         return false;
 }
 
