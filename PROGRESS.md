@@ -2,9 +2,9 @@
 
 ## Current position
 
-**Module 1.1 Sharpen C, session 2 in progress** (started 2026-11-24). Session 1 practicum (UB exploration, arena) done. Session 2 practicum: dynamic array and hash map in `unit1/1.1-c/containers/`, about two weeks.
+**Module 1.1 Sharpen C done** (2026-11-29). Session 1 practicum (UB exploration, arena) and session 2 practicum (vec and map in `unit1/1.1-c/containers/`) both pass their done-when lists. Neither stretch item was attempted.
 
-Next session (1.1 session 3): re-quiz, review both containers against the session 2 done-when list. If they pass, tick 1.1 and start 1.2.
+Next session: re-quiz (heavy on the 1.1 weak spots below), then start 1.2 Bits, integers, floating point.
 
 ## Running notes for the tutor
 
@@ -43,6 +43,7 @@ Weak spots, questions to revisit, and topics to re-quiz.
   6. `map_put` doesn't check `malloc`; `map_create` leaks the `Map` when `calloc` fails.
   - Nits: `int hash` in `slot_put` vs `uint64_t` in `map_get_index`; unused `#include "../arena/arena.h"`; clang `-Wnewline-eof` in `lib/`; `test_vec.o`, `test_vec.d` and `compile_commands.json` are still tracked in git (needs `git rm --cached`).
 - **Re-review, 2026-11-28 (at 9336046):** bugs 1–4 and the `malloc` check fixed (probe cases all right). The learner switched full buckets to probing onward (explained: stop at the first `NULL`, remember the first tombstone). New bug: no wraparound, so a probe from a late bucket walks off the end of the table (ASan heap-buffer-overflow at `map.c:77`; `map_get_index` has the same loop). Also: the no-`NULL` fallback compares `first_tombstone` with `SLOT_SIZE` instead of `SIZE_MAX`, an insert at `NULL` doesn't reuse the remembered tombstone (correct but wasteful), and `map_create` still leaks the `Map` on `calloc` failure. At the learner's request **the tutor wrote the missing tests**: vec growth over 1,000,000 pushes (passes), map remove-every-other then re-put and insert new keys with length checks (fails on the overflow), and a white-box last-bucket wraparound test. All map tests pass against a scratch copy with wraparound patched in, so wraparound is the only blocker left. vec: **passes**.
+- **Part B (map) passes, 2026-11-29 (at 3e5f03e):** `slot_put` and `map_get_index` now wrap around with a `do`/`while` that stops back at the start index. The `SLOT_SIZE` vs `SIZE_MAX` fallback check is fixed, and the load factor now counts entries (`capacity * SLOT_SIZE`), not buckets. `make test` passes under gcc and clang, including the tutor's re-insert and last-bucket wraparound tests, and LeakSanitizer is clean. `make valgrind` is clean too (both binaries, exit 0). Still open, outside the done-when list: an insert at `NULL` doesn't reuse the remembered tombstone, `map_create` leaks the `Map` on `calloc` failure, and the nits above (`int hash`, tracked `test_vec.o`/`.d`). Also, the Makefile hard-codes `~/learning/lib`, which breaks in a checkout anywhere else, and `make clean` deletes the tracked `test_vec.o`/`.d`.
 - **Copy vs original, third time:** `MapEntry entry = m->entries[index]` in `map_remove` changed a copy (after `vec_pop`'s `out =` and the `Slot` initializer). Fixed now, but quiz struct copies vs pointers to slots in session 3.
 - Out-parameters were weak on 2026-11-25 (thought you can't write through one into caller storage; `realloc` already copies). Re-quiz.
 
@@ -58,7 +59,7 @@ Weak spots, questions to revisit, and topics to re-quiz.
 - [x] ~~Module 0 (optional): Nand2Tetris projects 10 to 12~~ Skipped (decided 2026-11-19)
 
 ### Unit 1: Systems programming
-- [ ] 1.1 Sharpen C: arena allocator, dynamic array, hash map (Part A UB exploration and Part B arena done)
+- [x] 1.1 Sharpen C: arena allocator, dynamic array, hash map (done 2026-11-29)
 - [ ] 1.2 Bits, integers, floating point (Data Lab)
 - [ ] 1.3 x86-64 assembly I (Bomb Lab)
 - [ ] 1.4 x86-64 assembly II (freestanding NASM)
@@ -118,3 +119,4 @@ Weak spots, questions to revisit, and topics to re-quiz.
 | 2026-11-24 | 1.1 | Session 2 "Growing Things". Quiz: `.rodata` vs stack array right; hex notation was new (thought `0x` was binary); padding by hand right, wrote the branch-free expression; signed-overflow folding right, slipped tracing `UINT_MAX + 1 > UINT_MAX`; sanitizer-recover and warning vs error right. Taught dynamic arrays, `realloc` traps, open addressing, deletion, pattern rules with `-MMD -MP`, valgrind vs ASan, gdb basics. Added `*.d` to `.gitignore` | Build `unit1/1.1-c/containers/` (vec, then map) with `make test` and `make valgrind`; bring it to session 3 |
 | 2026-11-28 | 1.1 | Reviewed both containers (see running notes). vec passes apart from the full growth test; map not passed: `map_len` ignores removes, duplicate keys via tombstone reuse, `""` key collides with the tombstone, tombstones survive grow, full bucket fails the put. Repo moved to GitHub; restored lost tutor changes | Fix the map, add the growth and re-insert tests, bring back for a re-review |
 | 2026-11-28 | 1.1 | Re-review: first-round map bugs fixed; explained probing past a full bucket (stop at `NULL`, keep the first tombstone). Tutor wrote the missing tests on request; vec passes, map fails only on missing wraparound | Add wraparound to `slot_put` and `map_get_index`; `make test` and `make valgrind` green, then tick 1.1 and run session 3 |
+| 2026-11-29 | 1.1 | Checked the map wraparound fix (3e5f03e): Part B map now passes `make test` under gcc and clang, wraparound and re-insert tests included, and `make valgrind` is clean. 1.1 done | Re-quiz, then start 1.2 |
