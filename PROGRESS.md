@@ -88,7 +88,7 @@ Weak spots, questions to revisit, and topics to re-quiz.
 - [ ] 2.1 Tree-walk interpreter in Rust
 - [ ] 2.2 clox bytecode VM in C
 - [ ] 2.3 Language design and type inference
-- [ ] 2.4 Native codegen (Writing a C Compiler ch. 1 to 10)
+- [ ] 2.4 Native codegen (Essentials of Compilation)
 - [ ] Capstone 2: M1 Design
 - [ ] Capstone 2: M2 Front end
 - [ ] Capstone 2: M3 IR

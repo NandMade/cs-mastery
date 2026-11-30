@@ -16,7 +16,7 @@ Three units, two language bridges, three capstones. At about 4 hours a week the 
 
 **Grading.** No grades, but every practicum has a done-when line. A module is done when its practicum passes that line, not when the videos are watched.
 
-**Free resources.** Every required resource must be free or practically free. Paid books may appear only as optional extras, marked as such, with a free primary alternative next to them. (Added 2026-11-30: Unit 1 originally leaned on CS:APP, which isn't free, and on 15-213 videos that turned out to need a CMU login. Units 2 and 3 still list some paid books and need the same review before they start.)
+**Free resources.** Every required resource must be free or practically free. Paid books may appear only as optional extras, marked as such, with a free primary alternative next to them. (Added 2026-11-30: the first version leaned on paid books such as CS:APP, *Writing a C Compiler* and *Database Internals*, and on 15-213 videos that turned out to need a CMU login. All units were reworked that day; re-check links when each module starts, since course sites move.)
 
 ## Roadmap at a glance
 
@@ -102,14 +102,19 @@ Rust becomes the implementation language for Unit 2, so it gets a focused ramp n
 
 **Goal:** design a language and compile it two ways, to your own bytecode VM and to native x86-64. About 28 weeks of foundations plus a 28-week capstone (roughly 13 months). Language: Rust, with one deliberate detour into C.
 
-**Core resources.** *Crafting Interpreters* (Nystrom, free online). *Writing a C Compiler* (Sandler, No Starch 2024): builds a C subset to x86-64 assembly chapter by chapter, with pseudocode you can write in Rust, and ships a test suite. *Engineering a Compiler* (Cooper and Torczon) as the reference for IR, optimization and register allocation.
+**Core resources (all free).**
+- *Crafting Interpreters* (Nystrom, free online).
+- *Essentials of Compilation* (Siek, free PDF via github.com/IUCompilerCourse): compiles a growing language to x86-64 in small passes, covering liveness, graph-coloring register allocation, conditionals, loops, tuples with a garbage collector, and functions. It comes in Racket and Python editions with public support code; you write yours in Rust.
+- Cornell CS 6120 "Advanced Compilers", self-guided edition (cs.cornell.edu/courses/cs6120/2020fa/self-guided): IR, dataflow analysis, SSA and optimization, with lecture videos.
+- *PLAI* (Krishnamurthi, free at plai.org) for semantics and type systems.
+- Optional and paid: *Writing a C Compiler* (Sandler, No Starch 2024), whose test suite is free (github.com/nlsandler/writing-a-c-compiler-tests, MIT licence); *Engineering a Compiler* (Cooper and Torczon); *TAPL* (Pierce).
 
 | # | Module | Watch / read | Practicum, done when | Weeks |
 |---|---|---|---|---|
 | 2.1 | Scanning, recursive-descent parsing, ASTs, tree-walk evaluation, closures, classes | *Crafting Interpreters* part II | Lox tree-walk interpreter written in Rust (not Java) passes the book's test suite | 6 |
 | 2.2 | Bytecode, stack VMs, hashing, closures as upvalues, mark-sweep GC | *Crafting Interpreters* part III | clox in C passes the test suite; GC stress mode clean under ASan | 8 |
-| 2.3 | Language design: semantics, type systems, inference, error design | Selected chapters of *TAPL* (Pierce) or *Essentials of Programming Languages*; targeted lessons | A typechecker for a small typed lambda calculus with Hindley-Milner inference | 4 |
-| 2.4 | Native codegen: three-address IR, x86-64 emission, stack frames, System V calling convention | *Writing a C Compiler* part I (ch. 1 to 10) | Your Rust compiler passes the book's tests through ch. 10 | 10 |
+| 2.3 | Language design: semantics, type systems, inference, error design | *PLAI* chapters on type checking and inference; the "Hindley-Milner Inference" chapter of *Write You a Haskell* (Diehl, free; the original site is down, read a mirror); targeted lessons | A typechecker for a small typed lambda calculus with Hindley-Milner inference | 4 |
+| 2.4 | Native codegen: IR, x86-64 emission, register allocation, stack frames, System V calling convention | *Essentials of Compilation* through conditionals, loops and register allocation; CS 6120 lessons 2–5 (IR, dataflow, SSA) | Your Rust compiler for the book's language compiles its example programs from the public support code to x86-64, and their output matches. Finalize the exact chapter range and test set when the module starts | 10 |
 
 ### Capstone 2: your own language, two backends
 
@@ -119,7 +124,7 @@ Rust becomes the implementation language for Unit 2, so it gets a focused ramp n
 | M2 Front end | Lexer, parser with good error messages, name resolution, typechecker | All examples parse and typecheck; bad programs get located errors | 6 |
 | M3 IR | A typed IR shared by both backends, with constant folding and dead-code elimination | IR dump matches hand-checked expectations | 4 |
 | M4 VM backend | Bytecode compiler, VM, garbage collector | Example suite runs on the VM | 5 |
-| M5 Native backend | x86-64 assembly emission, register allocation (linear scan), a small runtime in C | Same suite produces identical output as native binaries | 7 |
+| M5 Native backend | x86-64 assembly emission, register allocation (graph coloring as in *Essentials of Compilation*, or linear scan), a small runtime in C | Same suite produces identical output as native binaries | 7 |
 | M6 Polish | Standard library basics, a test runner, benchmarks VM vs native | Benchmark write-up comparing both backends | 3 |
 
 Stretch: compile programs for the Unit 1 OS (your syscall ABI as a target), or a third backend for WebAssembly.
@@ -130,7 +135,7 @@ BusTub and the database capstone are in C++, so this bridge targets the subset t
 
 | Week | Work | Done when |
 |---|---|---|
-| 1 to 2 | *A Tour of C++* (Stroustrup, 3rd ed.) plus learncpp.com for gaps | Rewrite your C arena allocator as a RAII class with move-only semantics |
+| 1 to 2 | learncpp.com (free), with the C++ Core Guidelines (free, isocpp.github.io/CppCoreGuidelines) and cppreference.com as references. Optional and paid: *A Tour of C++* (Stroustrup, 3rd ed.) | Rewrite your C arena allocator as a RAII class with move-only semantics |
 | 3 | Templates, concepts, the STL algorithms, CMake | A generic LRU cache template with tests (reused in the buffer pool) |
 | 4 to 5 | std::thread, mutexes, atomics, memory model basics; sanitizers in C++ | BusTub Project 0 (the C++ primer) passes its tests |
 
@@ -138,7 +143,11 @@ BusTub and the database capstone are in C++, so this bridge targets the subset t
 
 **Goal:** build the storage engine, query engine and transaction layer of a relational database, then add graph queries on top. About 20 weeks of foundations plus a 28-week capstone (roughly 11 months). Language: C++ (Rust is a fine alternative for the capstone).
 
-**Core resources.** CMU 15-445/645 (Pavlo): self-learners should use the Fall 2025 lectures on YouTube. Its BusTub projects are the practicums below; follow the Fall 2025 handouts. *Database Internals* (Petrov) for storage and distribution depth. *Build Your Own Database From Scratch* (Smith) and the cstack "Let's Build a Simple Database" tutorial as build-along companions.
+**Core resources (all free).**
+- CMU 15-445/645 (Pavlo), Fall 2025: public lecture videos (YouTube playlist "CMU Intro to Database Systems (15-445/645 - Fall 2025)"), plus slides and lecture notes linked from 15445.courses.cs.cmu.edu/fall2025/schedule.html. The lecture notes are the main reading. Its BusTub projects are the practicums below; follow the Fall 2025 handouts.
+- *Build Your Own Database From Scratch* (Smith), Part I (the KV store, B+ tree, crash recovery and free list), which is free on build-your-own.org. Part II is paid and optional.
+- The cstack "Let's Build a Simple Database" tutorial as a build-along companion.
+- Optional and paid: *Database Internals* (Petrov) for storage and distribution depth.
 
 | # | Module | Watch / read | Practicum, done when | Weeks |
 |---|---|---|---|---|
@@ -146,7 +155,7 @@ BusTub and the database capstone are in C++, so this bridge targets the subset t
 | 3.2 | Buffer pools, replacement policies, disk scheduling | Lectures 6 to 7 | BusTub P1: buffer pool manager passes the tests | 4 |
 | 3.3 | Hash tables, B+ trees, index concurrency (latch crabbing) | Lectures 8 to 10 | BusTub P2: index passes tests including the concurrent ones | 5 |
 | 3.4 | Sorting, joins, query execution, optimization | Lectures 11 to 15 | BusTub P3: executors and a few optimizer rules | 4 |
-| 3.5 | Concurrency control (2PL, MVCC), logging, ARIES recovery | Lectures 16 to 21; the ARIES paper | BusTub P4: transactions pass the tests | 4 |
+| 3.5 | Concurrency control (2PL, MVCC), logging, ARIES recovery | Lectures 16 to 21 and their notes (ARIES is covered there; the original paper is optional) | BusTub P4: transactions pass the tests | 4 |
 
 ### Capstone 3: your own SQL database with graph queries
 
@@ -170,8 +179,8 @@ Each language is mastered by building something hard in it. Mastery means you ca
 | Language | Where it is learned | Proof of mastery | Extra reading |
 |---|---|---|---|
 | x86-64 assembly | Modules 1.3 and 1.4, OS boot and context switch, compiler backend 2.4 and capstone M5 | Hand-written long-mode boot code and a working register allocator | Intel SDM vols. 1 to 3; System V ABI; Compiler Explorer daily |
-| C | All of Unit 1, clox in 2.2, the native runtime in Capstone 2 | An OS kernel and a GC that run clean under sanitizers | *Effective C* (Seacord); *Modern C* (Gustedt) |
-| Rust | Bridge A, all of Unit 2 | A two-backend compiler with idiomatic error handling and no needless clones | *Rust for Rustaceans* (Gjengset); the Rustonomicon |
-| C++ | Bridge B, all of Unit 3 | A database with correct concurrent indexes and recovery | *Effective Modern C++* (Meyers); *C++ Concurrency in Action* (Williams) |
+| C | All of Unit 1, clox in 2.2, the native runtime in Capstone 2 | An OS kernel and a GC that run clean under sanitizers | *Modern C* (Gustedt, free PDF from gustedt.gitlabpages.inria.fr/modern-c). Optional and paid: *Effective C* (Seacord) |
+| Rust | Bridge A, all of Unit 2 | A two-backend compiler with idiomatic error handling and no needless clones | The Rustonomicon (free). Optional and paid: *Rust for Rustaceans* (Gjengset) |
+| C++ | Bridge B, all of Unit 3 | A database with correct concurrent indexes and recovery | C++ Core Guidelines; cppreference.com (both free). Optional and paid: *Effective Modern C++* (Meyers); *C++ Concurrency in Action* (Williams) |
 
 Standing habit: once a week, take one function you wrote and read the assembly your compiler produced for it.
