@@ -16,6 +16,8 @@ Three units, two language bridges, three capstones. At about 4 hours a week the 
 
 **Grading.** No grades, but every practicum has a done-when line. A module is done when its practicum passes that line, not when the videos are watched.
 
+**Free resources.** Every required resource must be free or practically free. Paid books may appear only as optional extras, marked as such, with a free primary alternative next to them. (Added 2026-11-30: Unit 1 originally leaned on CS:APP, which isn't free, and on 15-213 videos that turned out to need a CMU login. Units 2 and 3 still list some paid books and need the same review before they start.)
+
 ## Roadmap at a glance
 
 ```
@@ -51,18 +53,24 @@ Video: the authors' Nand2Tetris Part II course on Coursera (free to audit).
 
 **Goal:** understand a program from transistor-adjacent detail up to the kernel, then write that kernel. About 30 weeks of foundations plus a 34-week OS capstone (roughly 15 months). Language: C and x86-64 assembly.
 
-**Core resources.** CS:APP 3rd ed. (Bryant and O'Hallaron) with the CMU 15-213 lecture videos (Fall 2015 and Fall 2017 are the complete public sets) and the self-study labs. OSTEP (free) for OS theory. The xv6 book for how a small real kernel is laid out; MIT's current xv6 targets RISC-V, so read it for design, not for x86 code.
+**Core resources (all free).**
+- *Dive into Systems* (Matthews, Newhall, Webb; free online at diveintosystems.org/book): the primary textbook. It covers the same ground as CS:APP, with x86-64 assembly.
+- The CMU 15-213 lecture **slides**, public on the course sites (e.g. cs.cmu.edu/~213/schedule.html). The official lecture videos need a CMU login; unofficial re-uploads exist on YouTube and Bilibili.
+- The CS:APP self-study labs (csapp.cs.cmu.edu/3e/labs.html) as practicums. They're free even though the book isn't.
+- OSTEP (free) for OS theory.
+- The xv6 book for how a small real kernel is laid out. MIT's current xv6 targets RISC-V, so read it for design, not for x86 code.
+- Optional and paid: CS:APP 3rd ed. (Bryant and O'Hallaron), whose chapters the labs follow. Check your library or an employer O'Reilly subscription.
 
-| # | Module | Watch / read | Practicum, done when | Weeks |
+| # | Module | Watch / read (DiS = Dive into Systems) | Practicum, done when | Weeks |
 |---|---|---|---|---|
-| 1.1 | Sharpen C: tooling, UB, sanitizers, debugging | K&R refresh as needed; gdb, valgrind, ASan/UBSan docs | Arena allocator, dynamic array and hash map in C with tests; clean under ASan and UBSan | 3 |
-| 1.2 | Bits, integers, floating point | CS:APP ch. 2; 15-213 lectures 2 to 4 | Data Lab passes the checker | 2 |
-| 1.3 | x86-64 assembly I: registers, addressing, control flow, System V ABI, stack frames | CS:APP ch. 3; 15-213 lectures 5 to 9 | Bomb Lab: all phases defused using gdb only | 5 |
+| 1.1 | Sharpen C: tooling, UB, sanitizers, debugging | DiS ch. 2 as needed; gdb, valgrind, ASan/UBSan docs | Arena allocator, dynamic array and hash map in C with tests; clean under ASan and UBSan | 3 |
+| 1.2 | Bits, integers, floating point | DiS ch. 4; 15-213 slides "Bits, Bytes, and Integers" and "Floating Point"; floating-point-gui.de | Data Lab passes the checker | 2 |
+| 1.3 | x86-64 assembly I: registers, addressing, control flow, System V ABI, stack frames | DiS ch. 7; Stanford CS107 x86-64 guide; 15-213 slides "Machine-Level Programming I–V" | Bomb Lab: all phases defused using gdb only | 5 |
 | 1.4 | x86-64 assembly II: freestanding code, syscalls, no libc | Intel SDM vol. 1 skim; System V ABI doc | NASM programs with no libc: cat, a number printer, and a few asm functions called from C. Attack Lab optional | 3 |
-| 1.5 | Memory hierarchy, caches, linking, ELF | CS:APP ch. 6 to 7; lectures 10 to 13 | Cache Lab, plus a small ELF header and section dumper in C | 4 |
-| 1.6 | Processes, signals, system I/O | CS:APP ch. 8 and 10; lectures 14 to 16 | Shell Lab: job-control shell passes the trace tests | 4 |
-| 1.7 | Virtual memory and dynamic allocation | CS:APP ch. 9; lectures 17 to 20 | Malloc Lab: segregated-list allocator scoring well on the driver | 5 |
-| 1.8 | Concurrency and network programming | CS:APP ch. 11 to 12; lectures 21 to 26 | Proxy Lab: concurrent caching HTTP proxy | 4 |
+| 1.5 | Memory hierarchy, caches, linking, ELF | DiS ch. 11 and 2.9.5–2.9.6; `man 5 elf`; 15-213 slides on memory hierarchy, caches and linking | Cache Lab, plus a small ELF header and section dumper in C | 4 |
+| 1.6 | Processes, signals, system I/O | DiS 13.1–13.2 and 13.4; OSTEP process chapters; 15-213 slides on exceptional control flow and system I/O | Shell Lab: job-control shell passes the trace tests | 4 |
+| 1.7 | Virtual memory and dynamic allocation | DiS 13.3 and 2.4; OSTEP virtualization chapters (incl. free-space management); 15-213 slides on VM and dynamic memory | Malloc Lab: segregated-list allocator scoring well on the driver | 5 |
+| 1.8 | Concurrency and network programming | DiS ch. 14; OSTEP concurrency part; Beej's Guide to Network Programming; 15-213 slides on network programming and concurrency | Proxy Lab: concurrent caching HTTP proxy | 4 |
 
 ### Capstone 1: a small x86-64 operating system on QEMU
 
