@@ -1,3 +1,4 @@
+#include <stdio.h>
 /* 
  * CS:APP Data Lab 
  * 
@@ -141,9 +142,35 @@ NOTES:
  *   Legal ops: ~ &
  *   Max ops: 14
  *   Rating: 1
+ *   And: | 1 | 0 | Not:  | 1 | 0 |  Input Not: | 1 | 0 |  Not:  | 1 | 0 |
+ *      1 | 1 | 0 |     1 | 0 | 1 |           1 | 0 | 0 |      1 | 1 | 1 |
+ *      0 | 0 | 0 |     0 | 1 | 1 |           0 | 0 | 1 |      0 | 1 | 0 |
+ * 
+ *   Not: | 1 | 0 |
+ *        | 0 | 1 |
+ * 
+ *   Nand: | 1 | 0 | = ~(x & y)
+ *       1 | 0 | 1 |
+ *       0 | 1 | 1 |
+ * 
+ *   Or:   | 1 | 0 | = ~(~x & ~y)
+ *       1 | 1 | 1 |
+ *       0 | 1 | 0 |
+ * 
+ *   Nor:  | 1 | 0 | = ~x & ~y
+ *       1 | 0 | 0 |
+ *       0 | 0 | 1 |
+ * 
+ *   Xor:  | 1 | 0 | 
+ *       1 | 0 | 1 | 
+ *       0 | 1 | 0 |
  */
 int bitXor(int x, int y) {
-  return x & y & ~(~x & ~y);
+  int nor = ~x & ~y;            
+  int or = ~nor;
+  int nand = ~(x & y);
+  
+  return or & nand;          
 }
 /* 
  * tmin - return minimum two's complement integer 
@@ -152,7 +179,6 @@ int bitXor(int x, int y) {
  *   Rating: 1
  */
 int tmin(void) {
-
   return 1 << 31;
 }
 //2
@@ -162,13 +188,15 @@ int tmin(void) {
  *   Legal ops: ! ~ & ^ | +
  *   Max ops: 10
  *   Rating: 1
- *   Example:
- *     0111
- *   + 0001
- *     1000
+ *   Notes:
+ *      max 2's complement: 0111
+ *      min 2's complement: 1000
+ *   
  */
 int isTmax(int x) {
-  return !((x + 1) & x);
+  int max = ~(1 << 31);
+
+  return !(x ^ max);
 }
 /* 
  * allOddBits - return 1 if all odd-numbered bits in word set to 1
@@ -178,12 +206,14 @@ int isTmax(int x) {
  *   Max ops: 12
  *   Rating: 2
  */
-int allOddBits(int x) {
-  int mask = 0x55 << 8 | 0x55;
-  mask = mask << 8 | 0x55;
-  mask = mask << 8 | 0x55;
-
-  return x & mask;
+int allOddBits(int x) {   // 1111111111111111
+  int mask = 0xaa;        // 10101010
+  mask |= 0xaa << 8;      // 1010101010101010
+  mask |= 0xaa << 16;
+  mask |= 0xaa << 24;
+  
+  int remaining = x & mask; // 1010101010101010
+  return !(remaining ^ mask);
 }
 /* 
  * negate - return -x 
@@ -215,18 +245,22 @@ int negate(int x) {
  *     0x37 = 00100101 - 30 = 00000111
  *     0x38 = 00100110 - 30 = 00001000
  *     0x39 = 00100111 - 30 = 00001001
- *       30 = 00011110
- *     Once you subtract 30, any number that has ones in the 4+ bit positions is out. And any number starting with 0x1
- *     
- *     00001001
+ * 
+ *     Once you subtract 0x30, any number that has ones in the 4+ bit positions is out. And any number starting with 0x1
+ *     The problem with using subtraction is that subtracting 30 from -INT_MAX results in a positive number, not a negative number, which would force branching logic
+ *     0x30 = 0b00110000
  */
-int isAsciiDigit(int x) {
-  int zeroBased = x + (~0x1E + 1);
-  int noHigh1s = !(zeroBased & ~0x7); // This leaves us with 1s only in the last three digits, which is a total of 8 bit batterns, only two of which are valid
+int isAsciiDigit(int x) {               // 0x00000000
+
+  int zeroBased = x + (~0x30 + 1);      // 0x11100010 (-30)
+  int neg1 = ~0;                        // 0x11111111
+  int highBitsMask = neg1 ^ 0x7;        // 0x11111000
+  int noHighBits = !(zeroBased & highBitsMask); // 0x00000001
+  
   int is8 = !(zeroBased ^ 0x8);
   int is9 = !(zeroBased ^ 0x9);
     
-  return noHigh1s | is8 | is9;
+  return noHighBits | is8 | is9;
 }
 /* 
  * conditional - same as x ? y : z 
@@ -248,25 +282,23 @@ int conditional(int x, int y, int z) {
  *   Legal ops: ! ~ & ^ | + << >>
  *   Max ops: 24
  *   Rating: 3
- *   Binary Examples:
- 
- *     x = 2, y = 4, x - y = -2       // x < y
- *     x = -4, y = 6, x - y = -10     // x < y
- *     x = -12, y = -10, x - y = -2   // x < y
- *     x = 5, y = 5, x - y = 0        // x = y
- *     x = -5, y = -5, x - y = 0      // x = y
- *     x = 6, y = -4, x - y = 10      // x > y
- *     x = 4, y = 2, x - y = 2        // x > y
- *     x = -10, y = -12, y - x = 2    // x > y
  *   
  */
 int isLessOrEqual(int x, int y) {
+  int intMin = 1 << 31;
+  int intMax = ~intMin;
+  int xIsNegMask = x >> 31;
+  int yIsNegMask = y >> 31;
+  int negX = ~x + 1;
   int negY = ~y + 1;
-  int xMinusY = x + negY;  
-  int xMinusYIsNegative = !!(1 << 31 & xMinusY);
+  int mathNeededMask = ~(~xIsNegMask & yIsNegMask) | 
+  
+  int xMinusY = x + negY;        
+  int xMinusYIsNegative = xMinusY >> 31 & 1;
   int xMinusYIsZero = !xMinusY;
-
-  return xMinusYIsNegative | xMinusYIsZero;
+  
+  
+  return !(xMinusYIsNegative | xMinusYIsZero);
 }
 //4
 /* 
@@ -276,14 +308,18 @@ int isLessOrEqual(int x, int y) {
  *   Legal ops: ~ & ^ | + << >>
  *   Max ops: 12
  *   Rating: 4 
+ *   Note:
+ *   Cases:
+ *  1. bit 31 will be different between x and -x -> return 0
+ *  2. bit 31 will be zero in both (both zero) -> return 1
+ *  3. bit 31 will be one in both (both INT_MIN) -> return 0
  */
 int logicalNeg(int x) {
-  int intMin = 1 << 31;
-  int xIsNeg = ~(intMin & x) >> 30;
-  int xIsPos = ~(intMin ^ x) >> 30;
+  int twosComplement = ~x + 1;          
 
-  return xIsPos | xIsNeg;  
+  return ((x | twosComplement) >> 31) + 1;
 }
+
 /* howManyBits - return the minimum number of bits required to represent x in
  *             two's complement
  *  Examples: howManyBits(12) = 5 = 0b00001100 -> 0b00000101
@@ -298,15 +334,38 @@ int logicalNeg(int x) {
  *  Rating: 4
  *   
  * */
-int howManyBits(int x) {
-  int intMin = 1 << 31;
-  int xIsMinMask = x ^ intMin; // 0x0000 if x is min
-  int xIsNegMask = (x & intMin) << 1; // 0x0000 if x is negative
-  int normalizedX = xIsMinMask & ~xIsNegMask & ~(x + 1) + 1 | x; // ~(x + 1) + 1 if x is negative
-
-
+int howManyBits(int x) {            // 0000 1111 0010 1000 0101
+  int lastSignificantBit = 0;       
+  int after16 = x << 16 >> 16;      
+  int unperturbedMask = ~!(after16 ^ x) + 1; //
   
-  return positionOfHighestSetBit + 1;
+  lastSignificantBit += unperturbedMask + 16;
+  x = unperturbedMask & x << 16;
+
+  int after8 = x << 8 >> 8;
+  unperturbedMask = ~!(after8 ^ x) + 1;
+
+  lastSignificantBit += unperturbedMask + 8;
+  x = unperturbedMask & x << 8;
+
+  int after4 = x << 4 >> 4;
+  unperturbedMask = ~!(after4 ^ x) + 1;
+
+  lastSignificantBit += unperturbedMask + 4;
+  x = unperturbedMask & x << 4;
+
+  int after2 = x << 2 >> 2;
+  unperturbedMask = ~!(after2 ^ x) + 1;
+
+  lastSignificantBit += unperturbedMask + 2;
+  x = unperturbedMask & x << 2;
+
+  int after1 = x << 1 >> 1;
+  unperturbedMask = ~!(after1 ^ x) + 1;
+
+  lastSignificantBit += unperturbedMask + 1;
+
+  return lastSignificantBit;
 }
 //float
 /* 
