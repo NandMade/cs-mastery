@@ -282,23 +282,20 @@ int conditional(int x, int y, int z) {
  *   Legal ops: ! ~ & ^ | + << >>
  *   Max ops: 24
  *   Rating: 3
- *   
+ *   Notes:
+ *      0000
+ *      
  */
 int isLessOrEqual(int x, int y) {
-  int intMin = 1 << 31;
-  int intMax = ~intMin;
-  int xIsNegMask = x >> 31;
-  int yIsNegMask = y >> 31;
-  int negX = ~x + 1;
-  int negY = ~y + 1;
-  int mathNeededMask = ~(~xIsNegMask & yIsNegMask) | 
+  int xIsPosMask = ~(x >> 31);
+  int yIsPosMask = ~(y >> 31);
+  int negx = xIsPosMask & ~x + 1 | x;
+  int negy = xIsPosMask & ~y + 1 | y;
+  int diff = negx + ~negy + 1;
   
-  int xMinusY = x + negY;        
-  int xMinusYIsNegative = xMinusY >> 31 & 1;
-  int xMinusYIsZero = !xMinusY;
+  int diffIsZero = !diff;
   
-  
-  return !(xMinusYIsNegative | xMinusYIsZero);
+  return xIsPosMask & yIsPosMask &
 }
 //4
 /* 
