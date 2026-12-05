@@ -1,4 +1,3 @@
-#include <stdio.h>
 /* 
  * CS:APP Data Lab 
  * 
@@ -283,19 +282,21 @@ int conditional(int x, int y, int z) {
  *   Max ops: 24
  *   Rating: 3
  *   Notes:
- *      0000
+ *    0000  0000  0001  0100  0010  1110  1100  0110  0110  1000  1001  1110  0001
+ *    0000  0001  0000  0010  0100  1100  1110  0110  1001  0111  0110  0001  1110
+ *    0000  1111  0001  0010  1110  0010  1110  0000  1101  0001  0011  1101  0010
+ *    
+ *    eq    ltp   gtp   gtp   ltp   gtn   ltn   eq    gto   lto   lto   lt    gt
  *      
  */
 int isLessOrEqual(int x, int y) {
-  int xIsPosMask = ~(x >> 31);
-  int yIsPosMask = ~(y >> 31);
-  int negx = xIsPosMask & ~x + 1 | x;
-  int negy = xIsPosMask & ~y + 1 | y;
-  int diff = negx + ~negy + 1;
-  
-  int diffIsZero = !diff;
-  
-  return xIsPosMask & yIsPosMask &
+  int negX = ~x + 1;
+  int diff = y + negX;
+  int diffIsPos = !(diff >> 31);
+  int xIsNeg = x >> 31;
+  int signsAreDifferent = (x ^ y) >> 31 & 1;
+
+  return signsAreDifferent & xIsNeg | !signsAreDifferent & diffIsPos;
 }
 //4
 /* 
@@ -333,36 +334,33 @@ int logicalNeg(int x) {
  * */
 int howManyBits(int x) {            // 0000 1111 0010 1000 0101
   int lastSignificantBit = 0;       
-  int after16 = x << 16 >> 16;      
-  int unperturbedMask = ~!(after16 ^ x) + 1; //
   
-  lastSignificantBit += unperturbedMask + 16;
-  x = unperturbedMask & x << 16;
+  int after16 = x << 16 >> 16;       
+  int shift = !!(after16 ^ x) << 4; 
+  lastSignificantBit += shift;
+  x <<= 16 ^ shift;
 
+  
   int after8 = x << 8 >> 8;
-  unperturbedMask = ~!(after8 ^ x) + 1;
-
-  lastSignificantBit += unperturbedMask + 8;
-  x = unperturbedMask & x << 8;
+  shift = !!(after8 ^ x) << 3;
+  lastSignificantBit += shift;
+  x <<= 8 ^ shift;
 
   int after4 = x << 4 >> 4;
-  unperturbedMask = ~!(after4 ^ x) + 1;
-
-  lastSignificantBit += unperturbedMask + 4;
-  x = unperturbedMask & x << 4;
+  shift = !!(after4 ^ x) << 2;
+  lastSignificantBit += shift;
+  x <<= 4 ^ shift;
 
   int after2 = x << 2 >> 2;
-  unperturbedMask = ~!(after2 ^ x) + 1;
-
-  lastSignificantBit += unperturbedMask + 2;
-  x = unperturbedMask & x << 2;
-
+  shift = !!(after2 ^ x) << 1;
+  lastSignificantBit += shift;
+  x <<= 2 ^ shift;
+  
   int after1 = x << 1 >> 1;
-  unperturbedMask = ~!(after1 ^ x) + 1;
-
-  lastSignificantBit += unperturbedMask + 1;
-
-  return lastSignificantBit;
+  shift = !!(after1 ^ x);
+  lastSignificantBit += shift;
+  
+  return lastSignificantBit + 1;
 }
 //float
 /* 
@@ -377,7 +375,23 @@ int howManyBits(int x) {            // 0000 1111 0010 1000 0101
  *   Rating: 4
  */
 unsigned floatScale2(unsigned uf) {
-  return 2;
+  unsigned exponent = uf >> 23 & 0xFF;
+  unsigned mantissa = uf & 0b00000000011111111111111111111111;
+
+  if (exponent == 0xFF && mantissa != 0) 
+  {
+    return uf;
+  }
+
+  if (exponent == 0)
+  {
+    return uf;
+  }
+
+  exponent += 1;
+  exponent <<= 23;
+
+  return uf & 0b10000000011111111111111111111111 | exponent;
 }
 /* 
  * floatFloat2Int - Return bit-level equivalent of expression (int) f
