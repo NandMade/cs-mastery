@@ -2,9 +2,9 @@
 
 ## Current position
 
-**Module 1.2 Bits, integers, floating point, session 1 in progress** (started 2026-11-29). Module 1.1 done 2026-11-29. Session 1 practicum: the integer puzzles of Data Lab in `unit1/1.2-datalab/`, each with a 4- or 8-bit worked example.
+**Module 1.2 Bits, integers, floating point, session 1 practicum passed 2026-12-05** (started 2026-11-29). Module 1.1 done 2026-11-29. All 10 integer puzzles pass `btest`, `dlc` is silent and every count is within its limit. The learner chose to drop the worked-example comments: they worked examples by hand but didn't keep them.
 
-Next session (1.2 session 2): quiz (sign extension, shift rounding, unsigned loop traces), review the integer puzzles against the session 1 done-when list, then IEEE 754 and the float puzzles. Module done when `./driver.pl` gives full marks.
+Next session (1.2 session 2): quiz (sign extension, shift rounding, unsigned loop traces, reading a btest error line), then IEEE 754 (denormals and ∞ vs NaN first) and the float puzzles. The learner already tried `floatScale2` and hit the denormal case. Module done when `./driver.pl` gives full marks.
 
 ## Running notes for the tutor
 
@@ -134,3 +134,4 @@ Weak spots, questions to revisit, and topics to re-quiz.
 | 2026-11-28 | 1.1 | Re-review: first-round map bugs fixed; explained probing past a full bucket (stop at `NULL`, keep the first tombstone). Tutor wrote the missing tests on request; vec passes, map fails only on missing wraparound | Add wraparound to `slot_put` and `map_get_index`; `make test` and `make valgrind` green, then tick 1.1 and run session 3 |
 | 2026-11-29 | 1.1 | Final containers review: wraparound in place, all tests green under gcc, clang and valgrind, probe clean. **1.1 done** | Warm-up quiz on the re-quiz list, then start 1.2 (Data Lab) |
 | 2026-11-29 | 1.2 | Session 1 "It's All Bits". Quiz: hex mod/alignment right; `-1 < 1u` right; missed the `size_t i >= 0` infinite loop; struct copies right; `n & (n-1)` right but muddled why `n &&` is needed. Lesson: two's complement as a negative top weight, `~x + 1`, signed/unsigned conversion, sign extension, shifts and their UB, the primitive toolbox, overflow by signs. Set up Data Lab | Integer puzzles with 4/8-bit worked examples; bring to session 2 |
+| 2026-12-05 | 1.2 | Integer puzzles reviewed between sessions: all 10 pass `btest`; `dlc` silent; ops `isTmax` 9/10, `isLessOrEqual` 13/24, `howManyBits` 43/90 (own binary search over sign-extension tests). Worked-example comments waived by the learner. Debugging help: btest's timeout vs printf, `-T 0` and `-1/-2` in gdb, operator precedence | 1.2 session 2: quiz, IEEE 754, float puzzles |
