@@ -16,6 +16,13 @@ Weak spots, questions to revisit, and topics to re-quiz.
 - Struct copies vs pointers: all three mechanisms right (copy, pointer passed by value, write through pointer); one field-order slip (`{1, 0}` for `{0, 2}`), corrected. Improved; one more check, then drop.
 - Power of two: explained `n & (n - 1)` correctly (clears the lowest set bit) and noted their own arena loop already used it (Kernighan popcount). Confused "divisible by 2" with "power of 2" for 0, and gave short-circuit *efficiency* as the reason for `n &&` rather than correctness (0 would pass `!(0 & -1)`). Re-ask: why is 0 rejected?
 
+**Data Lab check-in, 2026-12-05 (integer puzzles; uncommitted `bits.c` in `datalab-handout/`):**
+- `btest`: all 10 integer puzzles pass. `howManyBits` is the learner's own design (a binary search of truncate-and-sign-extend tests, 35 ops); `isLessOrEqual` went from 22 to 13 ops after review.
+- Not done yet: `dlc` fails on declarations after statements (C89: `allOddBits`, `howManyBits` and the started float code), `isTmax` uses the illegal `<<`, and there are `|`/`&` parentheses warnings. Most puzzles lack the 4- or 8-bit worked example (only `isLessOrEqual` has a full one; `conditional`'s is half-written; the `isAsciiDigit` table mixes decimal 30 with 0x30).
+- Habits: twice misread btest's failing input (thought `INT_MIN` and `0` were failing, but they were `0x8dae3457` and `1`); quiz reading an error line. Started the float puzzles early and incremented the exponent of a denormal; teach the special cases (denormal, ∞ vs NaN) first in session 2.
+- Got stuck for hours on `howManyBits`; the free materials lack CS:APP 2.66's stepping stone. Offer a hint sooner than that next time.
+- Operator precedence: `>> 31 + 1` parsed as `>> 32` in `logicalNeg`. Fixed.
+
 **Re-quiz next session:**
 - Hex notation: on 2026-11-24 the learner thought `0x` meant binary. Explained hex (4 bits per digit, last digit = addr mod 16) and `0b`. Next time, give an address in hex and ask for its value mod 8, 16 and 64 without converting to decimal. Recheck before 1.2, which leans on it hard.
 - Unsigned negation (`-x` is 2ᴺ − x mod 2ᴺ) and integer promotion of narrow types (`-(unsigned char)1` is int -1). Taught 2026-11-24 when the learner asked; promotion returns in 1.2.
