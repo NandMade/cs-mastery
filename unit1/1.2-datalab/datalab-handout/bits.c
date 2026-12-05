@@ -193,9 +193,10 @@ int tmin(void) {
  *   
  */
 int isTmax(int x) {
-  int max = ~(1 << 31);
+  int xPlus1 = x + 1; // 0111 + 1 = 1000
+  int sum = xPlus1 + x; // 1000 + 0111 = 1111
 
-  return !(x ^ max);
+  return !(sum ^ ~0) & !!(x ^ sum);
 }
 /* 
  * allOddBits - return 1 if all odd-numbered bits in word set to 1
@@ -205,13 +206,14 @@ int isTmax(int x) {
  *   Max ops: 12
  *   Rating: 2
  */
-int allOddBits(int x) {   // 1111111111111111
-  int mask = 0xaa;        // 10101010
-  mask |= 0xaa << 8;      // 1010101010101010
+int allOddBits(int x) {   
+  int mask = 0xaa;
+  int remaining;        
+  mask |= 0xaa << 8;      
   mask |= 0xaa << 16;
   mask |= 0xaa << 24;
   
-  int remaining = x & mask; // 1010101010101010
+  remaining = x & mask;
   return !(remaining ^ mask);
 }
 /* 
@@ -273,7 +275,7 @@ int isAsciiDigit(int x) {               // 0x00000000
 int conditional(int x, int y, int z) {
   int all1orAll0 = ~!!x + 1;
 
-  return all1orAll0 & y | ~all1orAll0 & z;
+  return (all1orAll0 & y) | (~all1orAll0 & z);
 }
 /* 
  * isLessOrEqual - if x <= y  then return 1, else return 0 
@@ -296,7 +298,7 @@ int isLessOrEqual(int x, int y) {
   int xIsNeg = x >> 31;
   int signsAreDifferent = (x ^ y) >> 31 & 1;
 
-  return signsAreDifferent & xIsNeg | !signsAreDifferent & diffIsPos;
+  return (signsAreDifferent & xIsNeg) | (!signsAreDifferent & diffIsPos);
 }
 //4
 /* 
@@ -336,27 +338,31 @@ int howManyBits(int x) {            // 0000 1111 0010 1000 0101
   int lastSignificantBit = 0;       
   
   int after16 = x << 16 >> 16;       
+  int after8;
+  int after4;
+  int after2;
+  int after1;
   int shift = !!(after16 ^ x) << 4; 
   lastSignificantBit += shift;
   x <<= 16 ^ shift;
 
   
-  int after8 = x << 8 >> 8;
+  after8 = x << 8 >> 8;
   shift = !!(after8 ^ x) << 3;
   lastSignificantBit += shift;
   x <<= 8 ^ shift;
 
-  int after4 = x << 4 >> 4;
+  after4 = x << 4 >> 4;
   shift = !!(after4 ^ x) << 2;
   lastSignificantBit += shift;
   x <<= 4 ^ shift;
 
-  int after2 = x << 2 >> 2;
+  after2 = x << 2 >> 2;
   shift = !!(after2 ^ x) << 1;
   lastSignificantBit += shift;
   x <<= 2 ^ shift;
   
-  int after1 = x << 1 >> 1;
+  after1 = x << 1 >> 1;
   shift = !!(after1 ^ x);
   lastSignificantBit += shift;
   
@@ -376,7 +382,7 @@ int howManyBits(int x) {            // 0000 1111 0010 1000 0101
  */
 unsigned floatScale2(unsigned uf) {
   unsigned exponent = uf >> 23 & 0xFF;
-  unsigned mantissa = uf & 0b00000000011111111111111111111111;
+  unsigned mantissa = uf & 0x007FFFFF;
 
   if (exponent == 0xFF && mantissa != 0) 
   {
@@ -391,7 +397,7 @@ unsigned floatScale2(unsigned uf) {
   exponent += 1;
   exponent <<= 23;
 
-  return uf & 0b10000000011111111111111111111111 | exponent;
+  return (uf & 0x807FFFFF) | exponent;
 }
 /* 
  * floatFloat2Int - Return bit-level equivalent of expression (int) f
